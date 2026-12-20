@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+tavily-python
+google-genai
+groq
+python-dotenv
+streamlit
+pandas
+psycopg2-binary
+anthropic
