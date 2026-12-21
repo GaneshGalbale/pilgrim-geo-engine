@@ -1,3 +1,4 @@
+import re
 import os
 import json
 import csv
@@ -310,6 +311,27 @@ Return ONLY a raw JSON array in this exact format:
     return grouped_count
 
 
+BRAND_ALIASES = {
+    "Pilgrim": [r"\bpilgrim\b"],
+    "Minimalist": [r"\bminimalist\b"],
+    "Mamaearth": [r"\bmamaearth\b", r"\bmama\s+earth\b"],
+    "Plum": [
+        r"\bplum\s+goodness\b",
+        r"\bplum\b(?!\s+(?:oil|extract|fruit|kernel|seed))",
+    ],
+    "The Derma Co": [r"\bthe\s+derma\s+co\.?\b", r"\bderma\s*co\.?\b"],
+    "WOW Skin Science": [
+        r"\bwow\s+skin\s+science\b",
+        r"\bwow\b(?=\s+(?:onion|shampoo|hair|serum|oil|apple))",
+    ],
+}
+
+
+def brand_mentioned(brand, text):
+    patterns = BRAND_ALIASES.get(brand, [rf"\b{re.escape(brand.lower())}\b"])
+    return any(re.search(p, text, flags=re.IGNORECASE) for p in patterns)
+
+
 def run_share_of_voice():
     today = str(date.today())
     conn = get_conn()
@@ -357,7 +379,7 @@ def run_share_of_voice():
                 continue
 
             for b in BRANDS:
-                if b.lower() in ans:
+                if brand_mentioned(b, ans):
                     counts[b] += 1
 
         _save_sov(model_name, counts, len(BUYER_QUESTIONS), cited_urls)
@@ -374,7 +396,7 @@ def run_share_of_voice():
                     for u in item["citations"]:
                         cited_urls.add(u)
                     for b in BRANDS:
-                        if b.lower() in ans:
+                        if brand_mentioned(b, ans):
                             counts[b] += 1
                 _save_sov("chatgpt-search", counts, len(gpt_answers), cited_urls)
                 print(f"[Bright Data ChatGPT] Scored {len(gpt_answers)}/{len(BUYER_QUESTIONS)} answers.")

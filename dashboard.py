@@ -1,3 +1,5 @@
+import os
+import hmac
 import streamlit as st
 import pandas as pd
 from db import get_conn, init_db
@@ -9,16 +11,33 @@ init_db()
 st.title("Pilgrim GEO / AEO Visibility Engine")
 st.caption("Category: Hair Fall & Hair Growth | Brand: Pilgrim (discoverpilgrim.com)")
 
+def _get_pipeline_secret():
+    val = os.getenv("PIPELINE_SECRET", "").strip()
+    if val:
+        return val
+    try:
+        return str(st.secrets.get("PIPELINE_SECRET", "")).strip()
+    except Exception:
+        return ""
+
+
 with st.sidebar:
     st.header("Controls")
-    st.write("Trigger a live refresh of forum signals, Share of Voice, and CSV exports.")
+    st.write("Enter the reviewer passphrase (from submission notes) to trigger a live pipeline refresh.")
+    passphrase = st.text_input("Reviewer Passphrase", type="password")
     if st.button("Run Pipeline Now", type="primary"):
-        with st.spinner("Running pipeline (Bright Data + Tavily + Claude Haiku & Sonnet)..."):
-            res = run_full_pipeline()
-        st.success(
-            f"Done! New signals: {res['new_signals_added']}, Grouped: {res['signals_grouped']}"
-        )
-        st.rerun()
+        expected = _get_pipeline_secret()
+        if not expected:
+            st.warning("Manual refresh is locked until PIPELINE_SECRET is set.")
+        elif not passphrase or not hmac.compare_digest(passphrase.strip(), expected):
+            st.error("Invalid passphrase. Check the submission notes for the reviewer key.")
+        else:
+            with st.spinner("Running pipeline (Bright Data + Tavily + Claude Haiku & Sonnet)..."):
+                res = run_full_pipeline()
+            st.success(
+                f"Done! New signals: {res['new_signals_added']}, Grouped: {res['signals_grouped']}"
+            )
+            st.rerun()
 
     st.divider()
     st.markdown("**Tracked Competitors:**")

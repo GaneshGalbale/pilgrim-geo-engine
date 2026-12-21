@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+import hmac
+import os
+from fastapi import FastAPI, Header, HTTPException
 from db import get_conn, init_db
 from pipeline import run_full_pipeline
 
@@ -65,6 +67,14 @@ def get_drafts():
 
 
 @app.post("/api/run-pipeline")
-def trigger_pipeline():
+def trigger_pipeline(x_api_key: str = Header(default="", alias="X-API-Key")):
+    expected = os.getenv("PIPELINE_SECRET", "").strip()
+    if not expected:
+        raise HTTPException(
+            status_code=503,
+            detail="Pipeline trigger is disabled until PIPELINE_SECRET is configured.",
+        )
+    if not x_api_key or not hmac.compare_digest(x_api_key.strip(), expected):
+        raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key header.")
     result = run_full_pipeline()
     return {"status": "ok", **result}
