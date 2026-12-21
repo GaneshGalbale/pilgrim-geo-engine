@@ -1,16 +1,16 @@
 run_date,model,brand,answers_mentioning,total_questions
-2026-12-21,claude-haiku-5-5,Mamaearth,2,10
-2026-12-21,claude-haiku-5-5,Minimalist,4,10
+2026-12-21,claude-haiku-5-5,Mamaearth,3,10
+2026-12-21,claude-haiku-5-5,Minimalist,5,10
 2026-12-21,claude-haiku-5-5,Pilgrim,1,10
-2026-12-21,claude-haiku-5-5,Plum,0,10
-2026-12-21,claude-haiku-5-5,The Derma Co,0,10
+2026-12-21,claude-haiku-5-5,Plum,1,10
+2026-12-21,claude-haiku-5-5,The Derma Co,1,10
 2026-12-21,claude-haiku-5-5,WOW Skin Science,0,10
-2026-12-21,claude-sonnet-5-5,Mamaearth,7,10
+2026-12-21,claude-sonnet-5-5,Mamaearth,6,10
 2026-12-21,claude-sonnet-5-5,Minimalist,6,10
-2026-12-21,claude-sonnet-5-5,Pilgrim,2,10
+2026-12-21,claude-sonnet-5-5,Pilgrim,1,10
 2026-12-21,claude-sonnet-5-5,Plum,1,10
 2026-12-21,claude-sonnet-5-5,The Derma Co,2,10
-2026-12-21,claude-sonnet-5-5,WOW Skin Science,1,10
+2026-12-21,claude-sonnet-5-5,WOW Skin Science,3,10
 2026-12-21,tavily-ai-answer,Mamaearth,3,10
 2026-12-21,tavily-ai-answer,Minimalist,3,10
 2026-12-21,tavily-ai-answer,Pilgrim,2,10
