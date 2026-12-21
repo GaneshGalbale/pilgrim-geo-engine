@@ -66,22 +66,52 @@ def ask_claude(prompt, max_tokens=150):
     return "".join(b.text for b in msg.content if b.type == "text").strip()
 
 
+REDDIT_QUERIES = [
+    "site:reddit.com/r/IndianSkincareAddicts hair fall shampoo",
+    "site:reddit.com/r/IndianSkincareAddicts hair growth serum redensyl",
+    "site:reddit.com/r/IndianSkincareAddicts rosemary oil hair growth",
+    "site:reddit.com/r/IndianSkincareAddicts pilgrim hair serum review",
+    "site:reddit.com/r/IndianSkincareAddicts minimalist vs pilgrim hair serum",
+    "site:reddit.com/r/IndianSkincareAddicts hard water hair fall",
+    "site:reddit.com/r/IndianBeautyDeals hair fall shampoo serum",
+    "site:reddit.com/r/HaircareScience rosemary oil minoxidil redensyl hair fall",
+]
+
+QUORA_QUERIES = [
+    "best shampoo for hair fall in India",
+    "rosemary oil for hair growth India review",
+    "redensyl hair growth serum India review",
+    "best anti dandruff and hair fall shampoo India",
+    "onion oil vs rosemary oil for hair fall India",
+    "best affordable hair fall routine India under 1000",
+]
+
+
 def collect_signals():
     conn = get_conn()
     cur = conn.cursor()
-    new_count = 0
+    added = 0
 
-    for q in SEARCH_QUERIES:
-        try:
+    batches = [
+        (REDDIT_QUERIES, ["reddit.com"], "reddit"),
+        (QUORA_QUERIES, ["quora.com"], "quora"),
+    ]
+
+    for queries, domains, source_label in batches:
+        for q in queries:
             res = tavily.search(
                 query=q,
-                search_depth="basic",
                 max_results=8,
-                include_domains=["reddit.com", "quora.com"],
+                include_domains=domains,
             )
             for item in res.get("results", []):
-                url = item.get("url")
-                if not url:
+                url = item.get("url", "").strip()
+                title = item.get("title", "").strip()
+                snippet = item.get("content", "").strip()[:500]
+                pub_date = item.get("published_date") or str(date.today())
+                if len(pub_date) > 10:
+                    pub_date = pub_date[:10]
+                if not url or not title:
                     continue
                 cur.execute(
                     """
@@ -89,29 +119,22 @@ def collect_signals():
                     VALUES (%s, %s, %s, %s)
                     ON CONFLICT (url) DO NOTHING
                     """,
-                    (
-                        url,
-                        item.get("title", ""),
-                        item.get("content", ""),
-                        item.get("published_date") or str(date.today()),
-                    ),
+                    (url, title, snippet, pub_date),
                 )
                 if cur.rowcount > 0:
-                    new_count += 1
-        except Exception as e:
-            print(f"Tavily error for '{q}': {e}")
+                    added += 1
 
     conn.commit()
     cur.close()
     conn.close()
-    return new_count
+    return added
 
 
 def group_unassigned_signals():
     conn = get_conn()
     cur = conn.cursor()
     cur.execute(
-        "SELECT id, title, snippet FROM raw_signals WHERE group_id IS NULL LIMIT 60"
+        "SELECT id, title, snippet FROM raw_signals WHERE group_id IS NULL LIMIT 120"
     )
     unassigned = cur.fetchall()
     if not unassigned:
@@ -134,13 +157,13 @@ Forum posts:
 {posts_text}
 
 Task:
-Cluster these posts into 12-18 distinct, recurring shopper questions about hair fall & hair growth in India.
+Cluster these posts into 30 distinct, recurring shopper questions about hair fall & hair growth in India (aim for ~30 groups so top 30 are covered).
 Merge similar posts under the SAME question (reuse an exact existing group above if it fits).
 Ignore any post unrelated to hair care (e.g., medications like Bensedin or unrelated skincare).
 Return ONLY a raw JSON array in this exact format:
 [{{"question": "Does rosemary oil actually help with hair growth?", "post_ids": [9, 10, 11, 13]}}]"""
 
-    raw = ask_claude(prompt, max_tokens=2000)
+    raw = ask_claude(prompt, max_tokens=3000)
     start, end = raw.find("["), raw.rfind("]")
     if start != -1 and end != -1:
         raw = raw[start : end + 1]
@@ -248,18 +271,8 @@ def run_share_of_voice():
 
 
 def generate_content_drafts(top_n=3, force=False):
-    os.makedirs("output/content", exist_ok=True)
     conn = get_conn()
     cur = conn.cursor()
-
-    # Skip if drafts already exist (saves API credits on reruns)
-    if not force:
-        cur.execute("SELECT COUNT(*) as c FROM content_drafts")
-        if cur.fetchone()["c"] >= top_n:
-            cur.close()
-            conn.close()
-            return 0
-
     cur.execute(
         """
         SELECT group_id, question, mentions, example_urls
@@ -270,31 +283,48 @@ def generate_content_drafts(top_n=3, force=False):
         (top_n,),
     )
     top_groups = cur.fetchall()
+    formats = ["FAQ", "Comparison Guide", "Blog Section"]
+    created = 0
 
-    for idx, g in enumerate(top_groups, start=1):
-        prompt = f"""Write a concise, publish-ready FAQ guide (~350 words) in Markdown for Pilgrim answering this Reddit shopper question:
-Question: "{g['question']}"
-Source threads: {g['example_urls']}
-Pilgrim products (mention naturally if relevant):
-{PILGRIM_PRODUCTS}
+    for idx, g in enumerate(top_groups):
+        if not force:
+            cur.execute(
+                "SELECT id FROM content_drafts WHERE group_id = %s", (g["group_id"],)
+            )
+            if cur.fetchone():
+                continue
 
-RULES:
-- NO MEDICAL CLAIMS (never say "cures hair fall" or "regrows hair"; use cosmetic phrasing like "helps reduce breakage" or "supports scalp health").
-- Start with a direct 2-sentence answer, then brief bullet points, and end with a "Source Discussions" section linking the Reddit URLs."""
+        fmt = formats[idx % len(formats)]
+        prompt = f"""Write a publish-ready {fmt} in clean Markdown for Pilgrim (discoverpilgrim.com) answering this real shopper question:
+Question: {g["question"]}
+Source forum discussions to reference: {g["example_urls"]}
 
-        md = ask_claude(prompt, max_tokens=700)
+Verified Pilgrim product links (ONLY use these exact URLs where relevant):
+- [Pilgrim 3% Redensyl & 4% Anagain Advanced Hair Growth Serum](https://discoverpilgrim.com/products/3-redensyl-4-anagain-hair-growth-serum)
+- [Pilgrim Spanish Rosemary & Biotin Anti-Hairfall Shampoo](https://discoverpilgrim.com/products/spanish-rosemary-biotin-anti-hairfall-shampoo)
+- [Pilgrim Patuá & Keratin Smoothening Shampoo](https://discoverpilgrim.com/products/patua-keratin-smoothening-shampoo)
 
+Strict Rules:
+1. Format this specifically as a {fmt} optimized for AI answer engines (GEO/AEO): start with a direct 2-sentence answer.
+2. NO medical claims (never say cures hair fall, treats alopecia, guarantees regrowth, or clinically proven to regrow). Use cosmetic phrasing like "helps reduce breakage" or "supports scalp health".
+3. End with a "## Source Discussions" section listing the exact forum URLs provided above as clickable Markdown links.
+4. Output raw Markdown only—do NOT wrap the response in ```markdown code fences."""
+
+        md = ask_claude(prompt, max_tokens=1200)
+        md = md.replace("```markdown", "").replace("```", "").strip()
         cur.execute(
-            "INSERT INTO content_drafts (group_id, title, markdown_content) VALUES (%s, %s, %s)",
-            (g["group_id"], g["question"], md),
+            """
+            INSERT INTO content_drafts (group_id, title, markdown_content)
+            VALUES (%s, %s, %s)
+            """,
+            (g["group_id"], f"[{fmt}] {g['question']}", md),
         )
-        with open(f"output/content/draft_{idx}.md", "w", encoding="utf-8") as f:
-            f.write(md)
+        created += 1
 
     conn.commit()
     cur.close()
     conn.close()
-    return len(top_groups)
+    return created
 
 
 def export_csvs():
