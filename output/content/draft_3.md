@@ -1,59 +1,37 @@
-## How Should Rosemary Oil Be Used or Mixed for Hair Growth?
+## Which Shampoo and Conditioner Should You Use for Dandruff Plus Hair Fall?
 
-**Rosemary essential oil should never be applied neat to the scalp. Dilute 3–5 drops into roughly 2 tablespoons of a carrier oil like jojoba, then massage it in for a few minutes, leave it on for 30 minutes to a few hours, and shampoo it out 1–3 times a week.** This simple routine is a popular way to support scalp health and help hair look fuller and feel stronger over time.
+**For dandruff and hair fall together, start with a gentle anti-dandruff or scalp-balancing shampoo used consistently, followed by a lightweight conditioner applied only to the mid-lengths and ends. Pairing this with a cosmetic hair-fall shampoo like Pilgrim's [Spanish Rosemary & Biotin Anti-Hairfall Shampoo](https://discoverpilgrim.com/products/spanish-rosemary-biotin-anti-hairfall-shampoo) can help reduce breakage while keeping your scalp feeling fresh and clean.**
 
----
+If you're dealing with an itchy, flaky scalp *and* noticing more hair on your brush or shower drain, you're far from alone. Shoppers in online communities describe the same frustrating loop: dandruff makes them scratch, scratching irritates the scalp, and the extra shedding or breakage makes them worry even more. The good news is that a simple, consistent routine can make a visible difference in how your scalp and hair look and feel.
 
-### Why Rosemary Oil Needs a Carrier Oil
+### Why Dandruff and Hair Fall Often Show Up Together
 
-Rosemary essential oil is highly concentrated. Applied undiluted, it can irritate the scalp, cause redness or stinging, and leave your roots feeling dry. A carrier oil dilutes it, makes it easier to spread, and adds its own conditioning benefits.
+Dandruff and hair fall are separate concerns, but they frequently overlap because of the same triggers:
 
-Shoppers in forum discussions frequently ask about mixing rosemary with **jojoba oil**, and for good reason: jojoba is lightweight, non-greasy, and has a texture similar to the scalp's natural sebum, so it absorbs well without feeling heavy.
+- **Scalp buildup:** Flakes, excess oil, and product residue can clog the scalp surface.
+- **Itching and scratching:** Frequent scratching can stress hair at the root and lead to breakage.
+- **Dryness or over-washing:** Harsh cleansing can leave the scalp tight and irritated.
+- **Lifestyle factors:** Stress, diet, sleep, and seasonal changes can affect both scalp comfort and hair shedding.
 
-**Other carrier oil options:**
+Because the scalp is the foundation for your hair, a calm, balanced scalp environment is the best place to start.
 
-| Carrier Oil | Best For | Texture |
-|---|---|---|
-| Jojoba oil | Most hair and scalp types, including oily scalps | Light |
-| Coconut oil | Dry, coarse or thick hair | Medium-heavy |
-| Castor oil | Dry strands, brows and lashes (blend with a lighter oil) | Very thick |
-| Argan oil | Frizz-prone, color-treated hair | Light-medium |
+### What to Look For in a Shampoo
 
----
+When choosing a shampoo for both concerns, look for:
 
-### Simple Rosemary and Jojoba Oil Mix
+1. **A gentle but effective cleanser** that removes flakes and oil without leaving your scalp squeaky-dry.
+2. **Scalp-supportive ingredients** such as rosemary and biotin, which are popular in cosmetic hair-fall routines.
+3. **A formula you can use regularly,** since consistency matters more than switching products every week.
+4. **No heavy, greasy residue** that can weigh down hair or contribute to buildup.
 
-**You'll need:**
-- 2 tablespoons (about 30 ml) jojoba oil
-- 3–5 drops pure rosemary essential oil
-- A small glass dropper bottle
+Pilgrim's [Spanish Rosemary & Biotin Anti-Hairfall Shampoo](https://discoverpilgrim.com/products/spanish-rosemary-biotin-anti-hairfall-shampoo) is designed to cleanse the scalp while helping reduce breakage and supporting overall scalp health, making it a practical everyday option if hair fall is your main concern.
 
-**Steps:**
-1. Add the jojoba oil to a clean glass bottle.
-2. Add the rosemary drops and shake gently to blend.
-3. Do a **patch test** first: dab a little behind your ear and wait 24 hours.
-4. Part your hair into sections and apply the oil to your scalp using your fingertips.
-5. Massage in small circles for 3–5 minutes to help boost comfort and circulation.
-6. Leave on for 30 minutes to a few hours. Overnight application is optional, but start with shorter sessions to see how your scalp responds.
-7. Shampoo thoroughly, using a second wash if your hair feels coated.
+If your hair is also frizzy, dry, or rough along the lengths, Pilgrim's [Patuá & Keratin Smoothening Shampoo](https://discoverpilgrim.com/products/patua-keratin-smoothening-shampoo) can be a good alternate-wash option. It helps smooth and soften hair, which can mean fewer tangles and less breakage during combing.
 
-**How often:** 1–3 times per week is plenty. More is not better, and consistency matters more than quantity.
+### How to Choose a Conditioner
 
----
+Many people with dandruff skip conditioner, worried it will worsen flakes. You don't have to skip it, but you do need to use it correctly:
 
-### What About Rosemary Water or Rosemary, Hibiscus and Clove Water?
-
-Another popular DIY is a rinse or spray made by steeping rosemary sprigs (sometimes with hibiscus petals and a few cloves) in hot water, cooling it, and spritzing it on the scalp. People use these blends because rosemary and hibiscus are traditionally associated with hair care, and the rinse feels refreshing and lightweight.
-
-A few practical tips:
-- Store it in the fridge and use within about a week, since homemade water-based mixes have no preservatives.
-- Spritz onto a clean scalp, massage in, and either leave on or rinse after 20–30 minutes.
-- Clove is potent, so keep it minimal and patch test first, especially if your scalp is sensitive.
-
----
-
-### Safety Tips Before You Start
-
-- **Always dilute** rosemary essential oil, and never apply it neat.
-- **Patch test** every new blend.
--
+- **Apply only to mid-lengths and ends,** never directly on the scalp.
+- **Choose a lightweight formula** that detangles without leaving heavy residue.
+- **Rinse thoroughly** so no product sits on your scal

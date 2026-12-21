@@ -13,7 +13,7 @@ with st.sidebar:
     st.header("Controls")
     st.write("Trigger a live refresh of forum signals, Share of Voice, and CSV exports.")
     if st.button("Run Pipeline Now", type="primary"):
-        with st.spinner("Running pipeline (Tavily + Claude Haiku 5.5 & Sonnet 5.5)..."):
+        with st.spinner("Running pipeline (Bright Data + Tavily + Claude Haiku & Sonnet)..."):
             res = run_full_pipeline()
         st.success(
             f"Done! New signals: {res['new_signals_added']}, Grouped: {res['signals_grouped']}"
@@ -105,7 +105,7 @@ with tab2:
             for u in sorted(urls):
                 st.markdown(f"- {u}")
         else:
-            st.caption("Select 'tavily-ai-answer' or 'All' to view web citations.")
+            st.caption("Select 'chatgpt-search', 'tavily-ai-answer', or 'All' to view web citations.")
     else:
         st.info("No Share of Voice runs yet.")
 

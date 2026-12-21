@@ -2,10 +2,12 @@ import os
 import json
 import csv
 from datetime import date
+from email.utils import parsedate_to_datetime
 from dotenv import load_dotenv
 from tavily import TavilyClient
 import anthropic
 from db import get_conn, init_db
+from brightdata_client import fetch_reddit_posts, fetch_chatgpt_answers
 
 load_dotenv()
 
@@ -68,25 +70,73 @@ def ask_claude(prompt, max_tokens=150, model=CLAUDE_MODEL):
     return "".join(b.text for b in msg.content if b.type == "text").strip()
 
 
-REDDIT_QUERIES = [
-    "site:reddit.com/r/IndianSkincareAddicts hair fall shampoo",
-    "site:reddit.com/r/IndianSkincareAddicts hair growth serum redensyl",
-    "site:reddit.com/r/IndianSkincareAddicts rosemary oil hair growth",
-    "site:reddit.com/r/IndianSkincareAddicts pilgrim hair serum review",
-    "site:reddit.com/r/IndianSkincareAddicts minimalist vs pilgrim hair serum",
-    "site:reddit.com/r/IndianSkincareAddicts hard water hair fall",
-    "site:reddit.com/r/IndianBeautyDeals hair fall shampoo serum",
-    "site:reddit.com/r/HaircareScience rosemary oil minoxidil redensyl hair fall",
+REDDIT_KEYWORDS = [
+    "hair fall shampoo india",
+    "hair growth serum india",
+    "rosemary oil hair fall india",
+]
+
+PRACTO_QUERIES = [
+    "site:practo.com/consult hair fall shampoo India",
+    "site:practo.com/consult redensyl hair growth serum",
+    "site:practo.com/consult rosemary oil hair growth hair fall",
+    "site:practo.com/consult dandruff severe hair fall shampoo",
+    "site:practo.com/consult hard water hair fall thinning",
+    "site:practo.com/consult hair thinning minoxidil alternative serum",
+    "site:practo.com/consult onion oil bhringraj oil hair fall",
+    "site:practo.com/consult sulfate free mild shampoo hair fall",
+    "site:practo.com/consult female hair thinning hair fall solution",
+    "site:practo.com/consult receding hairline hair serum shampoo",
+    "site:practo.com/consult biotin keratin supplement hair fall",
+    "site:practo.com/consult postpartum hair fall shampoo serum",
+    "site:practo.com/consult oily scalp itchy scalp hair fall",
+    "site:practo.com/consult ketoconazole shampoo dandruff hair fall",
+    "site:practo.com/consult anagain procapil capixyl hair serum",
+    "site:practo.com/consult pilgrim minimalist mamaearth hair serum",
 ]
 
 QUORA_QUERIES = [
     "best shampoo for hair fall in India",
     "rosemary oil for hair growth India review",
-    "redensyl hair growth serum India review",
+    "rosemary water vs rosemary oil hair growth",
+    "redensyl anagain hair growth serum India review",
     "best anti dandruff and hair fall shampoo India",
     "onion oil vs rosemary oil for hair fall India",
+    "hard water hair fall solution India shampoo",
+    "sulfate free shampoo hair fall India review",
+    "pilgrim minimalist mamaearth hair growth serum review India",
+    "the derma co plum wow skin science shampoo hair fall",
     "best affordable hair fall routine India under 1000",
+    "hair serum vs hair oil for hair fall",
 ]
+
+HAIR_KEYWORDS = (
+    "hair", "scalp", "shampoo", "dandruff", "rosemary", "redensyl",
+    "anagain", "minoxidil", "bhringraj", "alopecia", "bald", "thinning",
+)
+
+
+def parse_pub_date(raw_date):
+    if not raw_date:
+        return None
+    try:
+        return parsedate_to_datetime(raw_date).strftime("%Y-%m-%d")
+    except Exception:
+        return raw_date[:10] if len(raw_date) >= 10 else None
+
+
+def is_relevant_hair_post(url, title, snippet):
+    low_url = url.lower()
+    if "practo.com" in low_url and "/consult/" not in low_url:
+        return False
+    junk_terms = (
+        "/profile/", "/topic/", "history-of-", "barbers",
+        "rainbow-on-the-left", "hair-botox", "eyebrows", "bleach",
+    )
+    if any(j in low_url for j in junk_terms):
+        return False
+    text = f"{title} {url}".lower()
+    return any(k in text for k in HAIR_KEYWORDS)
 
 
 def collect_signals():
@@ -94,26 +144,59 @@ def collect_signals():
     cur = conn.cursor()
     added = 0
 
-    batches = [
-        (REDDIT_QUERIES, ["reddit.com"], "reddit"),
-        (QUORA_QUERIES, ["quora.com"], "quora"),
-    ]
-
-    for queries, domains, source_label in batches:
-        for q in queries:
-            res = tavily.search(
-                query=q,
-                max_results=8,
-                include_domains=domains,
+    # 1. Bright Data live Reddit discovery (additive, fails safely to Tavily)
+    if os.getenv("BRIGHTDATA_API_KEY", "").strip():
+        try:
+            reddit_posts = fetch_reddit_posts(
+                REDDIT_KEYWORDS, date_window="Past year", num_per_keyword=10, timeout_sec=210
             )
+            for item in reddit_posts:
+                url = item["url"]
+                title = item["title"]
+                snippet = item["snippet"]
+                pub_date = item["published_date"]
+                if pub_date < "2024-01-01" or not is_relevant_hair_post(url, title, snippet):
+                    continue
+                cur.execute(
+                    """
+                    INSERT INTO raw_signals (url, title, snippet, published_date)
+                    VALUES (%s, %s, %s, %s)
+                    ON CONFLICT (url) DO NOTHING
+                    """,
+                    (url, title, snippet, pub_date),
+                )
+                if cur.rowcount > 0:
+                    added += 1
+            print(f"[Bright Data Reddit] Processed {len(reddit_posts)} posts, added {added} new.")
+        except Exception as e:
+            print(f"[Bright Data Reddit fallback] Skipping Reddit due to error: {e}")
+
+    # 2. Tavily search across Practo Consult & Quora (always runs as reliable backbone)
+    batches = [
+        (PRACTO_QUERIES, ["practo.com"]),
+        (QUORA_QUERIES, ["quora.com"]),
+    ]
+    for queries, domains in batches:
+        for q in queries:
+            try:
+                res = tavily.search(
+                    query=q,
+                    max_results=10,
+                    include_domains=domains,
+                    start_date="2024-01-01",
+                    include_published_date=True,
+                )
+            except Exception as e:
+                print(f"[Tavily signal warning] '{q}': {e}")
+                continue
             for item in res.get("results", []):
                 url = item.get("url", "").strip()
                 title = item.get("title", "").strip()
                 snippet = item.get("content", "").strip()[:500]
-                pub_date = item.get("published_date") or str(date.today())
-                if len(pub_date) > 10:
-                    pub_date = pub_date[:10]
-                if not url or not title:
+                pub_date = parse_pub_date(item.get("published_date"))
+                if not url or not title or not pub_date or pub_date < "2024-01-01":
+                    continue
+                if not is_relevant_hair_post(url, title, snippet):
                     continue
                 cur.execute(
                     """
@@ -136,7 +219,7 @@ def group_unassigned_signals():
     conn = get_conn()
     cur = conn.cursor()
     cur.execute(
-        "SELECT id, title, snippet FROM raw_signals WHERE group_id IS NULL LIMIT 120"
+        "SELECT id, title, snippet FROM raw_signals WHERE group_id IS NULL LIMIT 160"
     )
     unassigned = cur.fetchall()
     if not unassigned:
@@ -159,13 +242,13 @@ Forum posts:
 {posts_text}
 
 Task:
-Cluster these posts into 30 distinct, recurring shopper questions about hair fall & hair growth in India (aim for ~30 groups so top 30 are covered).
-Merge similar posts under the SAME question (reuse an exact existing group above if it fits).
-Ignore any post unrelated to hair care (e.g., medications like Bensedin or unrelated skincare).
+Cluster these posts into 30 to 32 distinct, specific shopper questions about hair fall, thinning, scalp care, and hair growth in India.
+Merge posts asking the same core question (reuse an exact existing group above if it fits) so top recurring pain points accumulate 2-6 mentions, while keeping distinct sub-topics separate (e.g., hard water, rosemary oil, redensyl/anagain serums, minoxidil alternatives, sulfate-free shampoos, dandruff/itchy scalp, female/postpartum hair fall, onion/bhringraj oil, biotin/supplements, breakage/frizz) so at least 30 distinct groups are returned.
+Ignore any post unrelated to hair fall, hair thinning, scalp/dandruff, or hair growth (e.g., barber tips, eyebrows, hair dye/bleach, body wash).
 Return ONLY a raw JSON array in this exact format:
 [{{"question": "Does rosemary oil actually help with hair growth?", "post_ids": [9, 10, 11, 13]}}]"""
 
-    raw = ask_claude(prompt, max_tokens=3000)
+    raw = ask_claude(prompt, max_tokens=4000)
     start, end = raw.find("["), raw.rfind("]")
     if start != -1 and end != -1:
         raw = raw[start : end + 1]
@@ -179,9 +262,10 @@ Return ONLY a raw JSON array in this exact format:
         return 0
 
     grouped_count = 0
+    seen_pids = set()
     for c in clusters:
         q_text = c.get("question", "").strip()
-        post_ids = c.get("post_ids", [])
+        post_ids = [pid for pid in c.get("post_ids", []) if pid not in seen_pids]
         if not q_text or not post_ids:
             continue
         cur.execute(
@@ -192,6 +276,7 @@ Return ONLY a raw JSON array in this exact format:
         grp = cur.fetchone()
         if grp:
             for pid in post_ids:
+                seen_pids.add(pid)
                 cur.execute(
                     "UPDATE raw_signals SET group_id = %s WHERE id = %s",
                     (grp["group_id"], pid),
@@ -216,6 +301,8 @@ Return ONLY a raw JSON array in this exact format:
                 """,
                 (len(rows), rows[0]["published_date"], urls, g["group_id"]),
             )
+        else:
+            cur.execute("DELETE FROM question_groups WHERE group_id = %s", (g["group_id"],))
 
     conn.commit()
     cur.close()
@@ -228,6 +315,24 @@ def run_share_of_voice():
     conn = get_conn()
     cur = conn.cursor()
 
+    def _save_sov(model_name, counts, total_q, cited_urls):
+        urls_str = " | ".join(list(cited_urls)[:15])
+        for b, cnt in counts.items():
+            cur.execute(
+                """
+                INSERT INTO sov_runs
+                (run_date, model, brand, answers_mentioning, total_questions, cited_urls)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (run_date, model, brand)
+                DO UPDATE SET
+                    answers_mentioning = EXCLUDED.answers_mentioning,
+                    total_questions = EXCLUDED.total_questions,
+                    cited_urls = EXCLUDED.cited_urls
+                """,
+                (today, model_name, b, cnt, total_q, urls_str),
+            )
+
+    # 1. Core engines: Claude Haiku, Claude Sonnet, Tavily AI Answer (always run)
     for model_name in [CLAUDE_MODEL, CLAUDE_SONNET_MODEL, TAVILY_MODEL]:
         counts = {b: 0 for b in BRANDS}
         cited_urls = set()
@@ -236,7 +341,11 @@ def run_share_of_voice():
             ans = ""
             try:
                 if model_name in (CLAUDE_MODEL, CLAUDE_SONNET_MODEL):
-                    ans = ask_claude(f"{q} Answer concisely in 3-4 sentences.", max_tokens=200, model=model_name).lower()
+                    ans = ask_claude(
+                        f"{q} Answer concisely in 3-4 sentences.",
+                        max_tokens=200,
+                        model=model_name,
+                    ).lower()
                 else:
                     res = tavily.search(query=q, include_answer="basic", max_results=3)
                     ans = (res.get("answer") or "").lower()
@@ -251,21 +360,28 @@ def run_share_of_voice():
                 if b.lower() in ans:
                     counts[b] += 1
 
-        urls_str = " | ".join(list(cited_urls)[:15])
-        for b, cnt in counts.items():
-            cur.execute(
-                """
-                INSERT INTO sov_runs
-                (run_date, model, brand, answers_mentioning, total_questions, cited_urls)
-                VALUES (%s, %s, %s, %s, %s, %s)
-                ON CONFLICT (run_date, model, brand)
-                DO UPDATE SET
-                    answers_mentioning = EXCLUDED.answers_mentioning,
-                    total_questions = EXCLUDED.total_questions,
-                    cited_urls = EXCLUDED.cited_urls
-                """,
-                (today, model_name, b, cnt, len(BUYER_QUESTIONS), urls_str),
-            )
+        _save_sov(model_name, counts, len(BUYER_QUESTIONS), cited_urls)
+
+    # 2. Bright Data consumer ChatGPT Search (India-targeted, safe fallback)
+    if os.getenv("BRIGHTDATA_API_KEY", "").strip():
+        try:
+            gpt_answers = fetch_chatgpt_answers(BUYER_QUESTIONS, country="IN", timeout_sec=240)
+            if gpt_answers:
+                counts = {b: 0 for b in BRANDS}
+                cited_urls = set()
+                for item in gpt_answers:
+                    ans = item["answer_text"].lower()
+                    for u in item["citations"]:
+                        cited_urls.add(u)
+                    for b in BRANDS:
+                        if b.lower() in ans:
+                            counts[b] += 1
+                _save_sov("chatgpt-search", counts, len(gpt_answers), cited_urls)
+                print(f"[Bright Data ChatGPT] Scored {len(gpt_answers)}/{len(BUYER_QUESTIONS)} answers.")
+            else:
+                print("[Bright Data ChatGPT fallback] No answers returned; keeping core engines only.")
+        except Exception as e:
+            print(f"[Bright Data ChatGPT fallback] Skipping ChatGPT Search due to error: {e}")
 
     conn.commit()
     cur.close()
