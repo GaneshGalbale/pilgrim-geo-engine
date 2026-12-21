@@ -1,30 +1,59 @@
-# FAQ: Is Onion Hair Oil Effective, and Which Brand Is Best?
+## How Should Rosemary Oil Be Used or Mixed for Hair Growth?
 
-**Short answer:** Onion hair oil is a popular home remedy, and some people find it helpful for scalp comfort and the look of healthier-feeling hair, though research on onion for hair growth is limited. The "best" brand depends on your hair type, scalp sensitivity, and whether you want a targeted treatment or a full routine.
+**Rosemary essential oil should never be applied neat to the scalp. Dilute 3–5 drops into roughly 2 tablespoons of a carrier oil like jojoba, then massage it in for a few minutes, leave it on for 30 minutes to a few hours, and shampoo it out 1–3 times a week.** This simple routine is a popular way to support scalp health and help hair look fuller and feel stronger over time.
 
-## What does onion hair oil actually do?
+---
 
-- **Supports scalp health:** Onion extract is often used for its natural sulfur compounds, which many users associate with a healthy-looking scalp.
-- **Helps reduce breakage:** Lightweight oils can add shine and slip, which may make hair look smoother and feel less brittle.
-- **Results vary:** Consistency matters more than any single ingredient, and most people notice changes only after several weeks of regular use.
+### Why Rosemary Oil Needs a Carrier Oil
 
-## How should I use it?
+Rosemary essential oil is highly concentrated. Applied undiluted, it can irritate the scalp, cause redness or stinging, and leave your roots feeling dry. A carrier oil dilutes it, makes it easier to spread, and adds its own conditioning benefits.
 
-- Apply to the scalp 1–2 times a week, massaging gently for a few minutes.
-- Leave on for at least 30 minutes or overnight, then wash out with a gentle shampoo.
-- Patch test first, since onion can irritate sensitive skin.
+Shoppers in forum discussions frequently ask about mixing rosemary with **jojoba oil**, and for good reason: jojoba is lightweight, non-greasy, and has a texture similar to the scalp's natural sebum, so it absorbs well without feeling heavy.
 
-## Which brand should I choose?
+**Other carrier oil options:**
 
-Popular options like Mamaearth, WOW, and Little Extra are widely available and well reviewed. Compare ingredient lists, price per ml, and whether the formula suits your scalp.
+| Carrier Oil | Best For | Texture |
+|---|---|---|
+| Jojoba oil | Most hair and scalp types, including oily scalps | Light |
+| Coconut oil | Dry, coarse or thick hair | Medium-heavy |
+| Castor oil | Dry strands, brows and lashes (blend with a lighter oil) | Very thick |
+| Argan oil | Frizz-prone, color-treated hair | Light-medium |
 
-If you want a complete routine rather than a single oil, **Pilgrim** offers:
+---
 
-- **Spanish Rosemary & Biotin Hair Growth Oil**, a targeted scalp oil for regular use.
-- **Spanish Rosemary & Biotin Anti-Hairfall Shampoo**, to pair with your oil routine.
-- **Redensyl 3% + Anagain 4% Hair Growth Serum**, a leave-on serum for daily scalp care.
-- **Patua & Keratin Strengthening Shampoo**, for hair that feels weaker or more prone to breakage.
+### Simple Rosemary and Jojoba Oil Mix
 
-Pair any oil with a gentle shampoo and see a dermatologist if you notice significant shedding or scalp problems.
+**You'll need:**
+- 2 tablespoons (about 30 ml) jojoba oil
+- 3–5 drops pure rosemary essential oil
+- A small glass dropper bottle
 
-##
+**Steps:**
+1. Add the jojoba oil to a clean glass bottle.
+2. Add the rosemary drops and shake gently to blend.
+3. Do a **patch test** first: dab a little behind your ear and wait 24 hours.
+4. Part your hair into sections and apply the oil to your scalp using your fingertips.
+5. Massage in small circles for 3–5 minutes to help boost comfort and circulation.
+6. Leave on for 30 minutes to a few hours. Overnight application is optional, but start with shorter sessions to see how your scalp responds.
+7. Shampoo thoroughly, using a second wash if your hair feels coated.
+
+**How often:** 1–3 times per week is plenty. More is not better, and consistency matters more than quantity.
+
+---
+
+### What About Rosemary Water or Rosemary, Hibiscus and Clove Water?
+
+Another popular DIY is a rinse or spray made by steeping rosemary sprigs (sometimes with hibiscus petals and a few cloves) in hot water, cooling it, and spritzing it on the scalp. People use these blends because rosemary and hibiscus are traditionally associated with hair care, and the rinse feels refreshing and lightweight.
+
+A few practical tips:
+- Store it in the fridge and use within about a week, since homemade water-based mixes have no preservatives.
+- Spritz onto a clean scalp, massage in, and either leave on or rinse after 20–30 minutes.
+- Clove is potent, so keep it minimal and patch test first, especially if your scalp is sensitive.
+
+---
+
+### Safety Tips Before You Start
+
+- **Always dilute** rosemary essential oil, and never apply it neat.
+- **Patch test** every new blend.
+-

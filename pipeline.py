@@ -13,6 +13,7 @@ tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
 claude = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
 CLAUDE_MODEL = "claude-haiku-5-5"
+CLAUDE_SONNET_MODEL = "claude-sonnet-5-5"
 TAVILY_MODEL = "tavily-ai-answer"
 
 BRANDS = [
@@ -56,11 +57,12 @@ PILGRIM_PRODUCTS = """
 """
 
 
-def ask_claude(prompt, max_tokens=150):
+def ask_claude(prompt, max_tokens=150, model=CLAUDE_MODEL):
+    thinking_cfg = {"type": "between_tools"} if model == CLAUDE_SONNET_MODEL else {"type": "disabled"}
     msg = claude.messages.create(
-        model=CLAUDE_MODEL,
+        model=model,
         max_tokens=max_tokens,
-        thinking={"type": "disabled"},
+        thinking=thinking_cfg,
         messages=[{"role": "user", "content": prompt}],
     )
     return "".join(b.text for b in msg.content if b.type == "text").strip()
@@ -226,15 +228,15 @@ def run_share_of_voice():
     conn = get_conn()
     cur = conn.cursor()
 
-    for model_name in [CLAUDE_MODEL, TAVILY_MODEL]:
+    for model_name in [CLAUDE_MODEL, CLAUDE_SONNET_MODEL, TAVILY_MODEL]:
         counts = {b: 0 for b in BRANDS}
         cited_urls = set()
 
         for q in BUYER_QUESTIONS:
             ans = ""
             try:
-                if model_name == CLAUDE_MODEL:
-                    ans = ask_claude(f"{q} Answer concisely in 3-4 sentences.", max_tokens=150).lower()
+                if model_name in (CLAUDE_MODEL, CLAUDE_SONNET_MODEL):
+                    ans = ask_claude(f"{q} Answer concisely in 3-4 sentences.", max_tokens=200, model=model_name).lower()
                 else:
                     res = tavily.search(query=q, include_answer="basic", max_results=3)
                     ans = (res.get("answer") or "").lower()
@@ -310,7 +312,7 @@ Strict Rules:
 3. End with a "## Source Discussions" section listing the exact forum URLs provided above as clickable Markdown links.
 4. Output raw Markdown only—do NOT wrap the response in ```markdown code fences."""
 
-        md = ask_claude(prompt, max_tokens=1200)
+        md = ask_claude(prompt, max_tokens=1200, model="claude-sonnet-5-5")
         md = md.replace("```markdown", "").replace("```", "").strip()
         cur.execute(
             """
@@ -360,6 +362,19 @@ def export_csvs():
         w.writerow(["run_date", "model", "brand", "answers_mentioning", "total_questions"])
         for r in sov_rows:
             w.writerow([r["run_date"], r["model"], r["brand"], r["answers_mentioning"], r["total_questions"]])
+
+    cur.execute(
+        """
+        SELECT markdown_content
+        FROM content_drafts
+        ORDER BY id DESC
+        LIMIT 3
+        """
+    )
+    draft_rows = list(reversed(cur.fetchall()))
+    for i, d in enumerate(draft_rows, start=1):
+        with open(f"output/content/draft_{i}.md", "w", encoding="utf-8") as f:
+            f.write(d["markdown_content"])
 
     cur.close()
     conn.close()
