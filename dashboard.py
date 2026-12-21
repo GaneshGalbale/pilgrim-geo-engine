@@ -13,7 +13,7 @@ with st.sidebar:
     st.header("Controls")
     st.write("Trigger a live refresh of forum signals, Share of Voice, and CSV exports.")
     if st.button("Run Pipeline Now", type="primary"):
-        with st.spinner("Running pipeline (Tavily + Claude Haiku 5.5)..."):
+        with st.spinner("Running pipeline (Tavily + Claude Haiku 5.5 & Sonnet 5.5)..."):
             res = run_full_pipeline()
         st.success(
             f"Done! New signals: {res['new_signals_added']}, Grouped: {res['signals_grouped']}"
@@ -73,10 +73,20 @@ with tab2:
             sov_df if selected_model == "All" else sov_df[sov_df["model"] == selected_model]
         )
 
-        chart_df = filtered.pivot_table(
+        latest_date = filtered["run_date"].max()
+        st.caption(f"Latest run ({latest_date}) — % of buyer questions mentioning each brand")
+        latest_df = filtered[filtered["run_date"] == latest_date]
+        chart_df = latest_df.pivot_table(
             index="brand", columns="model", values="sov_pct", aggfunc="mean"
         )
-        st.bar_chart(chart_df)
+        st.bar_chart(chart_df, stack=False)
+
+        if filtered["run_date"].nunique() > 1:
+            st.subheader("Share of Voice Trend Over Time")
+            trend_df = filtered.pivot_table(
+                index="run_date", columns="brand", values="sov_pct", aggfunc="mean"
+            )
+            st.line_chart(trend_df)
         st.dataframe(
             filtered[
                 ["run_date", "model", "brand", "answers_mentioning", "total_questions", "sov_pct"]
